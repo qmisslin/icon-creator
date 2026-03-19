@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Icon Creator</title>
+
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700&display=swap" rel="stylesheet">
+
+        <script src="https://cdn.jsdelivr.net/npm/path-data-polyfill@1.0.4/path-data-polyfill.min.js"></script>
+        <script src="https://cdn.jsdelivr.net/gh/kilobtye/potrace@master/potrace.js"></script>
+
+        <style>
+            :root {
+                --primary-orange: #F5A623;
+                --primary-orange-hover: #E0961B;
+
+                --font-family: 'Montserrat', system-ui, -apple-system, sans-serif;
+                --font-weight-bold: 700;
+                --font-weight-semi: 600;
+
+                --radius-md: 1rem;
+                --radius-sm: 0.5rem;
+                --shadow-flat: 0 4px 0px rgba(0, 0, 0, 0.1);
+                --transition: all 0.2s ease;
+            }
+
+            :root,
+            body.light {
+                --bg-level-1: #F4F6F8;
+                --bg-level-2: #FFFFFF;
+                --border-color: #E2E8F0;
+                --text-main: #1A202C;
+                --text-muted: #718096;
+                --header-text: #FFFFFF;
+                --icon-fill: #2D3748;
+            }
+
+            @media (prefers-color-scheme: dark) {
+                :root {
+                    --bg-level-1: #121212;
+                    --bg-level-2: #1E1E1E;
+                    --border-color: #333333;
+                    --text-main: #EEEEEE;
+                    --text-muted: #A0A0A0;
+                    --header-text: #FFFFFF;
+                    --icon-fill: #EEEEEE;
+                }
+            }
+
+            body.dark {
+                --bg-level-1: #121212;
+                --bg-level-2: #1E1E1E;
+                --border-color: #333333;
+                --text-main: #EEEEEE;
+                --text-muted: #A0A0A0;
+                --header-text: #FFFFFF;
+                --icon-fill: #EEEEEE;
+            }
+
+            * {
+                box-sizing: border-box;
+                margin: 0;
+                padding: 0;
+                font-family: var(--font-family);
+            }
+
+            body {
+                background-color: var(--bg-level-1);
+                color: var(--text-main);
+                height: 100vh;
+                display: flex;
+                flex-direction: column;
+                overflow: hidden;
+                position: relative;
+                font-weight: var(--font-weight-semi);
+            }
+
+            .drop-overlay {
+                position: absolute;
+                inset: 0;
+                background-color: rgba(245, 166, 35, 0.9);
+                color: white;
+                z-index: 50;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 2.5rem;
+                font-weight: var(--font-weight-bold);
+                opacity: 0;
+                pointer-events: none;
+                transition: opacity 0.3s ease;
+            }
+
+            body.dragover .drop-overlay {
+                opacity: 1;
+            }
+
+            header {
+                background-color: var(--primary-orange);
+                padding: 1rem 2rem;
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                box-shadow: 0 4px 0px rgba(0, 0, 0, 0.05);
+                z-index: 10;
+            }
+
+            h1 {
+                font-size: 1.5rem;
+                font-weight: var(--font-weight-bold);
+                color: var(--header-text);
+                letter-spacing: -0.05em;
+            }
+
+            .header-controls {
+                display: flex;
+                align-items: center;
+                gap: 1rem;
+            }
+
+            .hint {
+                font-size: 0.9rem;
+                color: var(--header-text);
+                opacity: 0.9;
+            }
+
+            main {
+                display: grid;
+                grid-template-columns: 450px 1fr;
+                gap: 1.5rem;
+                padding: 1.5rem;
+                flex: 1;
+                min-height: 0;
+            }
+
+            .sidebar {
+                display: flex;
+                flex-direction: column;
+                gap: 1.5rem;
+                overflow-y: auto;
+            }
+
+            .panel {
+                background-color: var(--bg-level-2);
+                border-radius: var(--radius-md);
+                border: 2px solid var(--border-color);
+                display: flex;
+                flex-direction: column;
+                box-shadow: var(--shadow-flat);
+                overflow: hidden;
+                flex: 1;
+            }
+
+            .panel-header {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                padding: 1rem;
+                border-bottom: 2px solid var(--border-color);
+                background-color: var(--bg-level-2);
+            }
+
+            .panel-title {
+                font-weight: var(--font-weight-bold);
+                font-size: 0.9rem;
+                color: var(--text-main);
+                text-transform: uppercase;
+                letter-spacing: 0.05em;
+            }
+
+            .btn-group {
+                display: flex;
+                gap: 0.5rem;
+            }
+
+            .btn {
+                padding: 0.6rem 1rem;
+                border-radius: var(--radius-sm);
+                border: 2px solid var(--border-color);
+                background-color: var(--bg-level-2);
+                font-size: 0.8rem;
+                font-weight: var(--font-weight-bold);
+                cursor: pointer;
+                transition: var(--transition);
+                color: var(--text-main);
+                outline: none;
+            }
+
+            .btn:hover {
+                background-color: var(--bg-level-1);
+                border-color: var(--text-muted);
+            }
+
+            .btn:active {
+                transform: translateY(1px);
+            }
+
+            .btn-outline {
+                border-color: var(--primary-orange);
+                color: var(--primary-orange);
+            }
+
+            .btn-outline:hover {
+                background-color: var(--primary-orange);
+                color: white;
+                border-color: var(--primary-orange);
+            }
+
+            .btn-outline.active {
+                background-color: var(--primary-orange);
+                color: white;
+                border-color: var(--primary-orange);
+            }
+
+            .btn-primary {
+                background-color: var(--primary-orange);
+                color: white;
+                border-color: var(--primary-orange);
+            }
+
+            .btn-primary:hover {
+                background-color: var(--primary-orange-hover);
+                border-color: var(--primary-orange-hover);
+            }
+
+            .theme-toggle-btn {
+                background: none;
+                border: none;
+                color: var(--header-text);
+                font-size: 1.25rem;
+                cursor: pointer;
+                padding: 0.5rem;
+                opacity: 0.8;
+                transition: var(--transition);
+            }
+
+            .theme-toggle-btn:hover {
+                opacity: 1;
+                transform: rotate(15deg);
+            }
+
+            textarea {
+                width: 100%;
+                height: 100%;
+                padding: 1rem;
+                border: none;
+                resize: none;
+                outline: none;
+                font-family: 'Courier New', Courier, monospace;
+                font-size: 0.85rem;
+                color: var(--text-muted);
+                line-height: 1.6;
+                background-color: var(--bg-level-2);
+                font-weight: 400;
+            }
+
+            .editor-workspace {
+                display: flex;
+                flex-direction: column;
+                gap: 1rem;
+                min-height: 0;
+            }
+
+            .toolbar {
+                display: flex;
+                gap: 1.5rem;
+                align-items: center;
+                padding: 1rem;
+                background-color: var(--bg-level-2);
+                border-radius: var(--radius-md);
+                border: 2px solid var(--border-color);
+                box-shadow: var(--shadow-flat);
+            }
+
+            .range-wrapper {
+                display: flex;
+                align-items: center;
+                gap: 0.75rem;
+                flex: 1;
+                opacity: 0.5;
+                pointer-events: none;
+                transition: var(--transition);
+            }
+
+            .range-wrapper.active {
+                opacity: 1;
+                pointer-events: auto;
+            }
+
+            .range-wrapper label {
+                font-size: 0.85rem;
+                font-weight: var(--font-weight-bold);
+                color: var(--text-muted);
+                white-space: nowrap;
+            }
+
+            input[type="range"] {
+                flex: 1;
+                accent-color: var(--primary-orange);
+                cursor: pointer;
+            }
+
+            .preview-container {
+                flex: 1;
+                background-color: var(--bg-level-2);
+                background-image:
+                    linear-gradient(var(--border-color) 2px, transparent 2px),
+                    linear-gradient(90deg, var(--border-color) 2px, transparent 2px);
+                background-size: 40px 40px;
+                background-position: center center;
+
+                border: 2px solid var(--border-color);
+                border-radius: var(--radius-md);
+                box-shadow: var(--shadow-flat);
+                position: relative;
+                overflow: hidden;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+
+            .preview-content {
+                width: 100%;
+                height: 100%;
+                position: relative;
+            }
+
+            .preview-content svg {
+                width: 100%;
+                height: 100%;
+                position: absolute;
+                top: 0;
+                left: 0;
+            }
+
+            .viewbox-outline {
+                fill: none;
+                stroke: var(--primary-orange);
+                stroke-width: 2;
+                stroke-dasharray: 8 8;
+                opacity: 0.3;
+            }
+
+            .svg-layer path {
+                fill: var(--icon-fill);
+                transition: fill 0.2s ease;
+            }
+
+            .point-handle {
+                fill: var(--primary-orange);
+                stroke: var(--bg-level-2);
+                stroke-width: 1.5;
+            }
+
+            #hidden-workspace {
+                position: absolute;
+                visibility: hidden;
+                pointer-events: none;
+                width: 0;
+                height: 0;
+                overflow: hidden;
+            }
+        </style>
+    </head>
+
+    <body class="">
+        <div class="drop-overlay">Drop image or SVG file here</div>
+
+        <header>
+            <h1>Icon Creator</h1>
+            <div class="header-controls">
+                <span class="hint">Paste or drop an image/SVG anywhere</span>
+                <button id="btn-theme-toggle" class="theme-toggle-btn" title="Toggle Light/Dark Theme">◐</button>
+            </div>
+        </header>
+
+        <main>
+            <div class="sidebar">
+                <div class="panel">
+                    <div class="panel-header">
+                        <span class="panel-title">Formatted Output</span>
+                        <div class="btn-group">
+                            <button id="btn-mode-full" class="btn active">SVG</button>
+                            <button id="btn-mode-path" class="btn">PATH</button>
+                        </div>
+                    </div>
+                    <div class="panel-header" style="border-top: 2px solid var(--border-color); border-bottom: none;">
+                        <div class="btn-group" style="width: 100%;">
+                            <button id="btn-copy" class="btn btn-primary" style="flex: 1;">Copy</button>
+                            <button id="btn-download" class="btn btn-primary" style="flex: 1;">Download</button>
+                        </div>
+                    </div>
+                    <textarea id="svg-output" readonly></textarea>
+                </div>
+            </div>
+
+            <div class="editor-workspace">
+                <div class="toolbar">
+                    <button id="btn-toggle-points" class="btn btn-outline active">Hide Points</button>
+
+                    <div class="range-wrapper" id="finesse-wrapper">
+                        <label for="finesse-slider">Tracing Detail</label>
+                        <input type="range" id="finesse-slider" min="0" max="2" step="0.1" value="0.2">
+                    </div>
+                </div>
+
+                <div class="preview-container" id="preview-container">
+                    <div class="preview-content" id="preview-content">
+                        <svg id="viewbox-layer" viewBox="-20 -20 680 680" xmlns="http://www.w3.org/2000/svg"
+                            style="pointer-events: none;">
+                            <rect class="viewbox-outline" x="0" y="0" width="640" height="640"></rect>
+                        </svg>
+                        <svg id="svg-layer" class="svg-layer" viewBox="-20 -20 680 680"
+                            xmlns="http://www.w3.org/2000/svg" style="pointer-events: none;"></svg>
+                        <svg id="points-layer" viewBox="-20 -20 680 680" xmlns="http://www.w3.org/2000/svg"
+                            style="pointer-events: none;"></svg>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <div id="hidden-workspace"></div>
+
+        <script type="module" src="./app.js"></script>
+    </body>
+
+</html>
